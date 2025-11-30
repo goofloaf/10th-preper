@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10th CBSE Exam Prep</title>
+
+<style>
+  body {
+    margin:0;
+    font-family: Arial, sans-serif;
+    background: #fff0f0;
+    color:#330000;
+    transition: all 0.3s;
+  }
+  .hidden { display:none; }
+  .neon {
+    color: #ff0000;
+    text-shadow:
+      0 0 5px #ff0000,
+      0 0 10px #ff0000,
+      0 0 20px #ff0000,
+      0 0 40px #ff0000;
+    text-align:center;
+  }
+  header {
+    background:#660000;
+    padding:10px;
+    color:white;
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+  }
+  header button {
+    background:#ff3333;
+    color:white;
+    border:none;
+    padding:5px 10px;
+    cursor:pointer;
+    border-radius:5px;
+  }
+  footer {
+    text-align:center;
+    padding:10px;
+    background:#660000;
+    color:white;
+    position: fixed;
+    width:100%;
+    bottom:0;
+  }
+  #landing, #viewer-login, #admin-login {
+    text-align:center;
+    margin-top:50px;
+  }
+  #landing button, #viewer-login button, #admin-login button {
+    margin:10px;
+    padding:10px 20px;
+    background:#ff3333;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+  }
+  main {
+    padding:20px;
+  }
+  .subject-card {
+    background:white;
+    border:1px solid #ff0000;
+    padding:15px;
+    margin:10px;
+    border-radius:8px;
+    display:inline-block;
+    width:220px;
+    vertical-align: top;
+    text-align:left;
+  }
+  .subject-card h3 { margin-top:0; }
+  .subject-card .division {
+    margin: 8px 0;
+  }
+  .subject-card .division span {
+    font-weight: bold;
+  }
+  .subject-card .division button {
+    margin-left: 5px;
+    padding:2px 6px;
+    background:#ff3333;
+    color:white;
+    border:none;
+    border-radius:4px;
+    cursor:pointer;
+  }
+  .pdf-list {
+    margin-left: 10px;
+    font-size: 0.9em;
+  }
+  .pdf-list a {
+    display:block;
+    color: #330000;
+  }
+  body.dark {
+    background:#330000;
+    color:#fff0f0;
+  }
+  body.dark header {
+    background:#990000;
+  }
+  body.dark footer {
+    background:#990000;
+  }
+  body.dark .subject-card {
+    background:#660000;
+    border:1px solid #ff9999;
+  }
+  body.dark .subject-card .pdf-list a {
+    color: #fff0f0;
+  }
+</style>
+</head>
+
+<body>
+
+<!-- Landing Page -->
+<div id="landing">
+  <h1 class="neon">10th CBSE Exam Prep</h1>
+  <div class="landing-buttons">
+    <button onclick="chooseRole('viewer')">Viewer</button>
+    <button onclick="chooseRole('admin')">Admin</button>
+  </div>
+</div>
+
+<!-- Viewer Login -->
+<div id="viewer-login" class="hidden">
+  <h2>Enter Your Name</h2>
+  <input type="text" id="viewerName" placeholder="Your Name">
+  <button onclick="viewerEnter()">Enter</button>
+</div>
+
+<!-- Admin Login -->
+<div id="admin-login" class="hidden">
+  <h2>Enter Admin Password</h2>
+  <input type="password" id="adminPassword" placeholder="Password">
+  <button onclick="adminEnter()">Login</button>
+</div>
+
+<!-- Main Website -->
+<div id="main-site" class="hidden">
+  <header>
+    <h1 class="neon">10th CBSE Exam Prep</h1>
+    <div>
+      <button id="mode-toggle" onclick="toggleMode()">Light/Dark</button>
+      <button onclick="toggleMusic()">Play/Pause Music</button>
+    </div>
+  </header>
+
+  <main id="subjects-container">
+    <!-- Subjects & divisions will be dynamically loaded here -->
+  </main>
+
+  <footer>
+    <p>© 2025 10th CBSE Exam Prep</p>
+  </footer>
+</div>
+
+<audio id="bg-music" src="music/calm.mp3" loop></audio>
+
+<script>
+// Default Data
+let subjects = [
+  {name:'Social', divisions:['Turion Notes','Sammuel Notes']},
+  {name:'Science', divisions:['Physics','Chemistry','Biology']},
+  {name:'Maths', divisions:['Important Maths Notes']},
+  {name:'English', divisions:['Important English Notes']},
+  {name:'2nd Language', divisions:['Malayalam','French','Hindi','Arabic']}
+];
+let viewers = []; // Store viewer names + time
+const ADMIN_PASS = "ik0.xop89";
+
+// Load previously saved data (if any)
+if(localStorage.getItem('subjects')) {
+  subjects = JSON.parse(localStorage.getItem('subjects'));
+}
+if(localStorage.getItem('pdfs')) {
+  var pdfStore = JSON.parse(localStorage.getItem('pdfs'));
+} else {
+  var pdfStore = {};  // { "subjectName|divisionName": [ { name: fileName, url: dataURL }, ... ] }
+}
+if(localStorage.getItem('viewers')) {
+  viewers = JSON.parse(localStorage.getItem('viewers'));
+}
+
+// Role selection
+function chooseRole(role){
+  document.getElementById('landing').classList.add('hidden');
+  if(role==='viewer') document.getElementById('viewer-login').classList.remove('hidden');
+  else document.getElementById('admin-login').classList.remove('hidden');
+}
+
+// Viewer Enter
+function viewerEnter(){
+  let name = document.getElementById('viewerName').value.trim();
+  if(!name) return alert("Enter your name");
+  viewers.push({name:name, time:new Date().toLocaleString()});
+  localStorage.setItem('viewers', JSON.stringify(viewers));
+  showMainSite(false);
+}
+
+// Admin Enter
+function adminEnter(){
+  let pass = document.getElementById('adminPassword').value;
+  if(pass===ADMIN_PASS){
+    showMainSite(true);
+  } else {
+    alert("Incorrect password");
+  }
+}
+
+// Show main site
+function showMainSite(isAdmin){
+  document.getElementById('viewer-login').classList.add('hidden');
+  document.getElementById('admin-login').classList.add('hidden');
+  document.getElementById('main-site').classList.remove('hidden');
+  loadSubjects(isAdmin);
+}
+
+// Load and render subjects/divisions
+function loadSubjects(isAdmin){
+  let container = document.getElementById('subjects-container');
+  container.innerHTML = "";
+  subjects.forEach((sub,i)=>{
+    let sc = document.createElement('div');
+    sc.className = 'subject-card';
+    let html = `<h3>${sub.name}</h3>`;
+    sub.divisions.forEach((d,j)=>{
+      html += `<div class="division"><span>${d}</span>`;
+      if(isAdmin) {
+        html += ` <button onclick="addPDF(${i},${j})">Upload PDF</button>`;
+        html += ` <button onclick="editDivision(${i},${j})">Edit</button>`;
+        html += ` <button onclick="deleteDivision(${i},${j})">Delete</button>`;
+      }
+      html += `</div>`;
+      // Show PDFs if any
+      let key = sub.name + '|' + d;
+      if(pdfStore[key]) {
+        html += `<div class="pdf-list">`;
+        pdfStore[key].forEach((f,k)=>{
+          html += `<a href="${f.url}" download="${f.name}">${f.name}</a>`;
+          if(isAdmin) html += ` <button onclick="deletePDF('${key}',${k})">Delete</button>`;
+        });
+        html += `</div>`;
+      }
+    });
+    if(isAdmin) {
+      html += `<button onclick="addDivision(${i})">Add Division</button>`;
+    }
+    sc.innerHTML = html;
+    container.appendChild(sc);
+  });
+
+  if(isAdmin){
+    let logDiv = document.createElement('div');
+    logDiv.style.marginTop="20px";
+    logDiv.innerHTML = "<h3>Viewers Log</h3>" + (viewers.length ? viewers.map(v=>v.name+" ("+v.time+")").join("<br>") : "No viewers yet");
+    container.appendChild(logDiv);
+  }
+}
+
+// Admin functions: add/edit/delete division
+function addDivision(subIdx){
+  let nm = prompt("Enter new division name:");
+  if(nm) {
+    subjects[subIdx].divisions.push(nm);
+    saveSubjects();
+    loadSubjects(true);
+  }
+}
+function editDivision(subIdx,divIdx){
+  let nm = prompt("Edit division name:", subjects[subIdx].divisions[divIdx]);
+  if(nm) {
+    subjects[subIdx].divisions[divIdx] = nm;
+    saveSubjects();
+    loadSubjects(true);
+  }
+}
+function deleteDivision(subIdx,divIdx){
+  if(confirm("Delete this division?")) {
+    let dname = subjects[subIdx].divisions[divIdx];
+    let sname = subjects[subIdx].name;
+    let key = sname + "|" + dname;
+    delete pdfStore[key];
+    subjects[subIdx].divisions.splice(divIdx,1);
+    saveSubjects();
+    savePDFStore();
+    loadSubjects(true);
+  }
+}
+function saveSubjects(){
+  localStorage.setItem('subjects', JSON.stringify(subjects));
+}
+
+// PDF upload
+function addPDF(subIdx,divIdx){
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'application/pdf';
+  input.onchange = () => {
+    const file = input.files[0];
+    if(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataURL = e.target.result;
+        const key = subjects[subIdx].name + '|' + subjects[subIdx].divisions[divIdx];
+        if(!pdfStore[key]) pdfStore[key] = [];
+        pdfStore[key].push({ name: file.name, url: dataURL });
+        savePDFStore();
+        loadSubjects(true);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+  input.click();
+}
+function deletePDF(key, idx){
+  if(confirm("Delete this PDF?")) {
+    pdfStore[key].splice(idx,1);
+    if(pdfStore[key].length===0) delete pdfStore[key];
+    savePDFStore();
+    loadSubjects(true);
+  }
+}
+function savePDFStore(){
+  localStorage.setItem('pdfs', JSON.stringify(pdfStore));
+}
+
+// Light / Dark mode
+function toggleMode(){
+  document.body.classList.toggle('dark');
+}
+
+// Music control
+let musicPlaying = false;
+function toggleMusic(){
+  const m = document.getElementById('bg-music');
+  if(musicPlaying){ m.pause(); musicPlaying=false; }
+  else { m.play(); musicPlaying=true; }
+}
+</script>
+
+</body>
+</html>
